@@ -16,7 +16,7 @@ button.sec{background:transparent;color:var(--acc)}button:disabled{opacity:.4}
 .ev{padding:8px 10px;margin:8px 0;border-radius:8px;border:1px solid var(--line)}.ev.good{border-color:var(--ok)}.ev.weak{border-color:var(--bad)}.ev.none{color:var(--mut)}
 .small{font-size:14px;color:var(--mut)}#msg{position:fixed;bottom:16px;left:16px;right:16px;max-width:600px;margin:auto;background:var(--ink);color:var(--bg);padding:12px;border-radius:8px}
 sub,sup{font-size:.75em}
-</style></head><body><header><div><h1 id="title"></h1><p id="intro"></p></div></header><main id="main"></main><div id="msg" hidden></div>
+.mat{border-collapse:collapse;margin:8px 0;border-left:2px solid #222;border-right:2px solid #222}.mat td{padding:4px 12px;text-align:right}.sys{margin:8px 0 4px 12px;line-height:1.7;font-size:1.05em}</style></head><body><header><div><h1 id="title"></h1><p id="intro"></p></div></header><main id="main"></main><div id="msg" hidden></div>
 <script>const FU='<a href="https://lehrergoettert.github.io/Funktionsuntersuchung/" target="_blank">Lernseite Funktionsuntersuchung</a>';
 const EX='<a href="https://lehrergoettert.github.io/Extrempunkte_ganzrational/" target="_blank">Lernseite Extrempunkte</a>';
 const WP='<a href="https://lehrergoettert.github.io/Wendepunkte/" target="_blank">Lernseite Wendepunkte</a>';
@@ -72,7 +72,7 @@ const $=s=>document.querySelector(s), el=(t,c,h)=>{const e=document.createElemen
 const KEY='uebung-'+CFG.key; let st={}; try{st=JSON.parse(localStorage.getItem(KEY))||{};}catch(e){}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(st));}catch(e){}};
 window.R={int:(a,b)=>a+Math.floor(Math.random()*(b-a+1)),pick:a=>a[Math.floor(Math.random()*a.length)],
- f:(x,d=4)=>{let s=(Math.round(x*10**d)/10**d).toFixed(d).replace(/0+$/,'').replace(/\.$/,'');return s.replace('-','−').replace('.',',');},
+ f:(x,d=4)=>{let s=(Math.round(x*10**d)/10**d).toFixed(d);if(s.includes('.'))s=s.replace(/0+$/,'').replace(/\.$/,'');return s.replace('-','−').replace('.',',');},
  sgn:(c,first)=>c<0?(first?'−':' − '):(first?'':' + ')};
 function num(s){ if(s==null) return NaN; s=String(s).trim().replace(/\s/g,'').replace(/−/g,'-').replace(',','.');
  let pc=s.endsWith('%'); if(pc) s=s.slice(0,-1);
