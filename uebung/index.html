@@ -1,0 +1,135 @@
+<!DOCTYPE html><html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Übungsseite</title>
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0f1217);--ink:light-dark(#10131a,#e8eaef);--mut:light-dark(#4a5263,#aab2c2);--line:light-dark(#d5d9e2,#2c3340);--card:light-dark(#f5f7fb,#171c25);--acc:light-dark(#0b4f8a,#7fb6ee);--ok:light-dark(#1d7a46,#6fd39b);--bad:light-dark(#b3261e,#ff8a80)}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 system-ui,"Segoe UI",Calibri,sans-serif}
+header{background:var(--acc);color:light-dark(#fff,#0f1217);padding:24px 16px}header div,main{max-width:900px;margin:0 auto}
+h1{font-size:clamp(26px,5vw,36px);margin:0 0 6px}h2{font-size:22px;margin:4px 0 10px}main{padding:8px 16px 60px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px;margin:16px 0}
+.task{border-top:1px solid var(--line);padding:12px 0}.q{margin:0 0 8px}
+.inrow{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:6px 0}.inrow span{min-width:120px}
+input,select{font:inherit;padding:8px;border:2px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);min-width:200px}
+input.bad,select.bad{border-color:var(--bad)}
+.row{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}
+button{font:inherit;font-size:16px;min-height:44px;padding:8px 14px;border-radius:8px;border:2px solid var(--acc);background:var(--acc);color:light-dark(#fff,#0f1217);cursor:pointer}
+button.sec{background:transparent;color:var(--acc)}button:disabled{opacity:.4}
+.fb.ok{color:var(--ok)}.fb.no{color:var(--bad)}.sol{border-left:4px solid var(--acc);padding:6px 12px;margin:8px 0;color:var(--ink)}
+.ev{padding:8px 10px;margin:8px 0;border-radius:8px;border:1px solid var(--line)}.ev.good{border-color:var(--ok)}.ev.weak{border-color:var(--bad)}.ev.none{color:var(--mut)}
+.small{font-size:14px;color:var(--mut)}#msg{position:fixed;bottom:16px;left:16px;right:16px;max-width:600px;margin:auto;background:var(--ink);color:var(--bg);padding:12px;border-radius:8px}
+sub,sup{font-size:.75em}
+</style></head><body><header><div><h1 id="title"></h1><p id="intro"></p></div></header><main id="main"></main><div id="msg" hidden></div>
+<script>const FU='<a href="https://lehrergoettert.github.io/Funktionsuntersuchung/" target="_blank">Lernseite Funktionsuntersuchung</a>';
+const EX='<a href="https://lehrergoettert.github.io/Extrempunkte_ganzrational/" target="_blank">Lernseite Extrempunkte</a>';
+const WP='<a href="https://lehrergoettert.github.io/Wendepunkte/" target="_blank">Lernseite Wendepunkte</a>';
+const ON='OneNote, Abschnitt Ganzrationale Funktionen: ';
+const X='<b>x</b>';
+// Polynom aus Koeffizienten (höchste Potenz zuerst) mit fettem x
+function P(c){let s='',n=c.length-1,first=true;c.forEach((a,i)=>{const e=n-i;if(Math.abs(a)<1e-12)return;let b=Math.abs(a);
+ let co=(b===1&&e>0)?'':R.f(b);s+=R.sgn(a,first)+co+(e>0?X:'')+(e>1?'<sup>'+e+'</sup>':'');first=false;});return s||'0';}
+const ev=(c,x)=>c.reduce((s,a)=>s*x+a,0);
+const der=c=>{const n=c.length-1;return c.slice(0,-1).map((a,i)=>a*(n-i));};
+window.CFG={key:'funk1',title:'Übungsseite Ganzrationale Funktionen',intro:'Übe alle Themen der Reihe. Rechne in OneNote mit und tippe hier nur die Ergebnisse ein. Mehrere Lösungen trennst du mit Semikolon, z. B. <b>−2; 0; 3</b>. Unten zeigt dir die <b>Auswertung</b>, was du dir noch ansehen solltest und wo.',
+goals:[
+{id:'F1',name:'Grad, Leitkoeffizient und Funktionswerte',where:[ON+'Seite 04 Musterbeispiel 1, Übung Seite 05','Einstieg Seite 03'],tasks:[
+ ()=>{const n=R.int(2,5),a=R.pick([-3,-2,-1,-0.5,0.5,1,2,3]);const c=[a];for(let i=0;i<n;i++)c.push(R.pick([0,R.int(-6,6)]));return{q:`f(${X}) = ${P(c)}. Gib den Grad und den Leitkoeffizienten an.`,a:[{l:'Grad:',w:n,tol:0},{l:'Leitkoeffizient:',w:a,tol:0}],h:'Grad = höchste Hochzahl. Leitkoeffizient = die Zahl vor der höchsten Potenz (mit Vorzeichen).',s:`Höchste Potenz: ${X}<sup>${n}</sup> → Grad ${n}<br>Zahl davor: ${R.f(a)} → Leitkoeffizient ${R.f(a)}`};},
+ ()=>{const c=[R.pick([-1,1,2,-2]),R.int(-4,4),R.int(-5,5),R.int(-9,9)],x=R.int(-3,3);return{q:`f(${X}) = ${P(c)}. Berechne f(${x}).`,a:[{l:`f(${x}) =`,w:ev(c,x),tol:0}],h:'Setze die Zahl für x ein. Negative Zahlen im Taschenrechner in Klammern: (−2)^3.',s:`f(${x}) = ${R.f(c[0])} · (${x})<sup>3</sup> ${R.sgn(c[1])}${Math.abs(c[1])} · (${x})<sup>2</sup> ${R.sgn(c[2])}${Math.abs(c[2])} · (${x}) ${R.sgn(c[3])}${Math.abs(c[3])}<br>= ${ev(c,x)}`};}]},
+{id:'F2',name:'Globalverlauf und Symmetrie',where:[ON+'Seite 08 Musterbeispiel 2, Übung Seite 09','Entdecken Seite 07',FU+', Station 2'],tasks:[
+ ()=>{const n=R.int(2,5),a=R.pick([-2,-1,1,2,3]);const c=[a];for(let i=0;i<n;i++)c.push(R.int(-5,5));const o=['von links unten nach rechts oben','von links oben nach rechts unten','von links oben nach rechts oben','von links unten nach rechts unten'];
+  const w=n%2? (a>0?o[0]:o[1]) : (a>0?o[2]:o[3]);return{q:`Wie verläuft der Graph von f(${X}) = ${P(c)}?`,a:[{l:'Verlauf:',opt:o,w}],h:'Schau nur auf den Summanden mit der höchsten Potenz: Ist die Hochzahl gerade oder ungerade? Ist die Zahl davor positiv oder negativ?',s:`Höchste Potenz ${R.f(a)}${X}<sup>${n}</sup>: Hochzahl ${n%2?'ungerade':'gerade'}, Zahl davor ${a>0?'positiv':'negativ'} → ${w}`};},
+ ()=>{const t=R.pick(['ach','punkt','keine']);let c;if(t==='ach')c=[R.pick([1,-1,2]),0,R.int(-6,-1),0,R.int(-5,5)];else if(t==='punkt')c=[R.pick([1,-1,2,-2]),0,R.int(-6,6)||3,0];else c=[R.pick([1,-1]),R.int(1,4),R.int(-5,5),R.int(1,6)];
+  const o=['achsensymmetrisch zur y-Achse','punktsymmetrisch zum Ursprung','keine dieser Symmetrien'];const w=t==='ach'?o[0]:t==='punkt'?o[1]:o[2];
+  return{q:`Welche Symmetrie hat der Graph von f(${X}) = ${P(c)}?`,a:[{l:'Symmetrie:',opt:o,w}],h:'Nur gerade Hochzahlen (Zahl ohne x zählt als gerade) → y-Achse. Nur ungerade Hochzahlen und keine Zahl ohne x → Ursprung. Gemischt → keine.',s:`Hochzahlen: ${t==='ach'?'nur gerade':t==='punkt'?'nur ungerade, keine Zahl ohne x':'gerade und ungerade gemischt'} → ${w}`};}]},
+{id:'F3',name:'Nullstellen: Ausklammern und p-q-Formel',where:[ON+'Seite 11 Musterbeispiel 3, Übung Seite 12',FU+', Station 3'],tasks:[
+ ()=>{let a,b;do{a=R.int(-6,6);b=R.int(-6,6);}while(a===0||b===0||a===b);const c=[1,-(a+b),a*b,0];return{q:`Bestimme alle Nullstellen von f(${X}) = ${P(c)}.`,a:[{l:'x =',list:1,w:[0,a,b],tol:0.011}],h:'Klammere x aus: x · (…) = 0. Dann ist x = 0 oder die Klammer = 0 (p-q-Formel).',s:`0 = ${X} · (${P([1,-(a+b),a*b])})<br>${X}<sub>1</sub> = 0<br>p = ${R.f(-(a+b))}, q = ${R.f(a*b)}<br>${X}<sub>2,3</sub> = −(${R.f(-(a+b))})/2 ± √(((${R.f(-(a+b))})/2)<sup>2</sup> − (${R.f(a*b)}))<br>${X}<sub>2</sub> = ${Math.min(a,b)}; ${X}<sub>3</sub> = ${Math.max(a,b)}`};},
+ ()=>{const k=R.int(1,9);const c=[1,0,-(k*k),0,0];return{q:`Bestimme alle Nullstellen von f(${X}) = ${P(c)}.`,a:[{l:'x =',list:1,w:[0,-k,k]}],h:'Klammere x² aus. x² = 0 liefert x = 0, die Klammer liefert zwei weitere Werte.',s:`0 = ${X}<sup>2</sup> · (${X}<sup>2</sup> − ${k*k})<br>${X}<sub>1</sub> = 0 (doppelt)<br>${X}<sup>2</sup> = ${k*k} ⇒ ${X}<sub>2</sub> = −${k}; ${X}<sub>3</sub> = ${k}`};}]},
+{id:'F4',name:'Nullstellen: Substitution und Produktform',where:[ON+'Seite 14 Musterbeispiel 4, Übung Seite 15',FU+', Station 3'],tasks:[
+ ()=>{let u,v;do{u=R.int(1,5);v=R.int(1,6);}while(u===v);const c=[1,0,-(u*u+v*v),0,u*u*v*v];return{q:`Bestimme alle Nullstellen von f(${X}) = ${P(c)}.`,a:[{l:'x =',list:1,w:[-u,u,-v,v]}],h:'Setze z = x². Löse z² − … = 0 mit der p-q-Formel. Danach x = ±√z.',s:`z = ${X}<sup>2</sup>: 0 = z<sup>2</sup> − ${u*u+v*v}z + ${u*u*v*v}<br>z<sub>1</sub> = ${Math.min(u*u,v*v)}; z<sub>2</sub> = ${Math.max(u*u,v*v)}<br>${X} = ±√z ⇒ ${X} = ±${Math.min(u,v)}; ${X} = ±${Math.max(u,v)}`};},
+ ()=>{let a=R.int(-5,5),b=R.int(-5,5),c=R.int(-5,5);const k=R.pick([1,-1,2,-0.5]);const f=t=>t<0?`(${X} + ${-t})`:t>0?`(${X} − ${t})`:X;return{q:`f(${X}) = ${R.f(k)==='1'?'':R.f(k)+' · '}${f(a)} · ${f(b)} · ${f(c)}. Gib alle Nullstellen an.`,a:[{l:'x =',list:1,w:[a,b,c]}],h:'Ein Produkt ist 0, wenn ein Faktor 0 ist. Setze jede Klammer = 0.',s:`${f(a)} = 0 ⇒ ${X} = ${a}<br>${f(b)} = 0 ⇒ ${X} = ${b}<br>${f(c)} = 0 ⇒ ${X} = ${c}`};}]},
+{id:'F5',name:'Mittlere Änderungsrate',where:[ON+'Seite 17 Musterbeispiel 5, Übung Seite 18'],tasks:[
+ ()=>{const c=[R.pick([-1,1]),R.int(-3,6),R.int(-5,15),R.int(0,30)];let a=R.int(0,3),b=a+R.int(1,3);const m=(ev(c,b)-ev(c,a))/(b-a);return{q:`f(${X}) = ${P(c)}. Berechne die mittlere Änderungsrate im Intervall [${a}; ${b}].`,a:[{l:'m =',w:m,tol:0.006}],h:'m = (f(b) − f(a)) / (b − a). Erst beide Funktionswerte ausrechnen.',s:`f(${b}) = ${ev(c,b)}<br>f(${a}) = ${ev(c,a)}<br>m = (${ev(c,b)} − ${ev(c,a)}) / (${b} − ${a}) = ${R.f(m,2)}`};}]},
+{id:'F6',name:'Ableiten',where:[ON+'Seite 21 Musterbeispiel 6, Übung Seite 22','Entdecken Seite 20',FU+', Station 1'],tasks:[
+ ()=>{const c=[R.pick([-2,-1,1,2,0.5]),R.int(-6,6),R.int(-9,9),R.int(-9,9)];if(R.int(0,1))c.unshift(R.pick([-1,1,0.25]));const d=der(c),x=R.int(-3,3);return{q:`f(${X}) = ${P(c)}. Berechne f′(${x}).`,a:[{l:`f′(${x}) =`,w:ev(d,x),tol:0.006}],h:'Ableiten: Hochzahl nach vorne malnehmen, Hochzahl um 1 kleiner. Die Zahl ohne x fällt weg. Dann einsetzen.',s:`f′(${X}) = ${P(d)}<br>f′(${x}) = ${R.f(ev(d,x))}`};},
+ ()=>{const c=[R.pick([-1,1,2,-2]),R.int(-6,6),R.int(-9,9),R.int(-9,9)];const d=der(c);return{q:`f(${X}) = ${P(c)}. Gib die Zahlen der Ableitung f′(${X}) = a${X}<sup>2</sup> + b${X} + c an.`,a:[{l:'a =',w:d[0],tol:0},{l:'b =',w:d[1],tol:0},{l:'c =',w:d[2],tol:0}],h:'3 · (Zahl vor x³) wird a, 2 · (Zahl vor x²) wird b, die Zahl vor x wird c.',s:`f′(${X}) = ${P(d)}`};}]},
+{id:'F7',name:'Extrempunkte',where:[ON+'Seite 24 Musterbeispiel 7, Übung Seite 25',FU+', Station 4',EX],tasks:[
+ ()=>{let s1,s2;do{s1=R.int(-4,3);s2=R.int(-3,5);}while(s1>=s2||(s1+s2)%2);const k=R.pick([1,-1]);const c=[k,-1.5*k*(s1+s2),3*k*s1*s2,R.int(-5,10)];const y1=ev(c,s1),y2=ev(c,s2);const H=k>0?[s1,y1]:[s2,y2],T=k>0?[s2,y2]:[s1,y1];
+  return{q:`f(${X}) = ${P(c)}. Bestimme den Hochpunkt H und den Tiefpunkt T.`,a:[{l:'H: x =',w:H[0]},{l:'H: y =',w:H[1]},{l:'T: x =',w:T[0]},{l:'T: y =',w:T[1]}],h:'1. Ableitungen. 2. Notwendige Bedingung f′(x) = 0 (p-q-Formel). 3. Hinreichende Bedingung: f″ einsetzen (&lt; 0 Hochpunkt, &gt; 0 Tiefpunkt). 4. y-Wert mit f.',
+  s:`<b>Ableitungen:</b> f′(${X}) = ${P(der(c))}; f″(${X}) = ${P(der(der(c)))}<br><b>Notwendige Bedingung:</b> f′(${X}) = 0 ⇒ ${X}<sub>1</sub> = ${s1}; ${X}<sub>2</sub> = ${s2}<br><b>Hinreichende Bedingung:</b> f″(${s1}) = ${R.f(ev(der(der(c)),s1))} ${k>0?'&lt; 0 → Hochpunkt':'&gt; 0 → Tiefpunkt'}; f″(${s2}) = ${R.f(ev(der(der(c)),s2))} ${k>0?'&gt; 0 → Tiefpunkt':'&lt; 0 → Hochpunkt'}<br><b>y-Werte:</b> f(${s1}) = ${R.f(y1)}; f(${s2}) = ${R.f(y2)}<br>H(${H[0]} | ${R.f(H[1])}), T(${T[0]} | ${R.f(T[1])})`};}]},
+{id:'F8',name:'Wendepunkte',where:[ON+'Seite 27 Musterbeispiel 8, Übung Seite 28',FU+', Station 5',WP],tasks:[
+ ()=>{const k=R.pick([1,-1,2,-2,0.5]),w=R.int(-3,4);const c=[k,-3*k*w,R.int(-9,9),R.int(-9,9)];const d2=der(der(c)),d3=der(d2);return{q:`f(${X}) = ${P(c)}. Bestimme den Wendepunkt W.`,a:[{l:'W: x =',w},{l:'W: y =',w:ev(c,w)}],h:'1. Ableitungen bis f‴. 2. Notwendige Bedingung f″(x) = 0. 3. Hinreichende Bedingung f‴(x) ≠ 0. 4. y-Wert mit f.',
+  s:`<b>Ableitungen:</b> f′(${X}) = ${P(der(c))}; f″(${X}) = ${P(d2)}; f‴(${X}) = ${R.f(d3[0])}<br><b>Notwendige Bedingung:</b> ${P(d2)} = 0 ⇒ ${X} = ${w}<br><b>Hinreichende Bedingung:</b> f‴(${w}) = ${R.f(d3[0])} ≠ 0<br><b>y-Wert:</b> f(${w}) = ${R.f(ev(c,w))}<br>W(${w} | ${R.f(ev(c,w))})`};}]},
+{id:'F9',name:'Zusammenhang f und f′',where:[ON+'Seite 30 Musterbeispiel 9, Übung Seite 31',FU+', Station 4'],tasks:[
+ ()=>{const bank=[['f′ hat bei x = 2 eine Nullstelle mit Vorzeichenwechsel von + nach −. Was gilt für f bei x = 2?','f hat dort einen Hochpunkt'],['f′ hat bei x = 1 eine Nullstelle mit Vorzeichenwechsel von − nach +. Was gilt für f bei x = 1?','f hat dort einen Tiefpunkt'],['f′(x) &gt; 0 für alle x zwischen 0 und 3. Was gilt für f dort?','f steigt dort'],['f′(x) &lt; 0 für alle x zwischen 2 und 5. Was gilt für f dort?','f fällt dort'],['f′ hat bei x = 4 einen Hochpunkt. Was gilt für f bei x = 4?','f hat dort einen Wendepunkt']];
+  const o=['f hat dort einen Hochpunkt','f hat dort einen Tiefpunkt','f steigt dort','f fällt dort','f hat dort einen Wendepunkt'];const [q,w]=R.pick(bank);return{q,a:[{l:'',opt:o,w}],h:'f′ ist die Steigung von f. f′ positiv: f steigt. f′ negativ: f fällt. f′ wechselt das Vorzeichen: Extrempunkt. Extrempunkt von f′: Wendepunkt von f.',s:w};}]},
+{id:'F10',name:'Sachzusammenhang (OGS, Kita)',where:[ON+'Seite 33 Musterbeispiel 10, Übung Seite 34',FU+', Station 7'],tasks:[
+ ()=>{const b=R.int(10,30),a=R.int(4,8),x=R.int(1,5);const c=[-1,a,R.int(5,20),b];const d=der(c);return{q:`Die Anzahl der Kinder in der OGS wird durch A(${X}) = ${P(c)} beschrieben (${X} = Stunden nach 11 Uhr). Berechne, wie viele Kinder um ${11+x} Uhr da sind, und die momentane Änderungsrate um ${11+x} Uhr.`,a:[{l:'A =',w:ev(c,x),tol:0},{l:'A′ =',w:ev(d,x),tol:0}],h:`${11+x} Uhr heißt ${X} = ${x}. Anzahl: A(${x}). Änderungsrate: A′(${x}) (Kinder pro Stunde).`,s:`A(${x}) = ${ev(c,x)} → um ${11+x} Uhr sind ${ev(c,x)} Kinder da.<br>A′(${X}) = ${P(d)}<br>A′(${x}) = ${ev(d,x)} → die Anzahl ${ev(d,x)>=0?'steigt':'sinkt'} um ${11+x} Uhr um etwa ${Math.abs(ev(d,x))} Kinder pro Stunde.`};},
+ ()=>{const o=['Zu diesem Zeitpunkt sind am meisten Kinder da.','Zu diesem Zeitpunkt kommen am schnellsten neue Kinder dazu.','Zu diesem Zeitpunkt sind keine Kinder da.'];const t=R.pick([['Hochpunkt',0],['Wendepunkt (mit größter Steigung)',1],['Nullstelle',2]]);return{q:`A(${X}) beschreibt die Anzahl der Kinder in der Kita. Was bedeutet ein <b>${t[0]}</b> von A im Sachzusammenhang?`,a:[{l:'',opt:o,w:o[t[1]]}],h:'Hochpunkt: größter Wert. Wendepunkt: stärkste Änderung. Nullstelle: Wert 0.',s:`${t[0]} → ${o[t[1]]}`};}]},
+]
+};
+// echte Minuszeichen in allen Texten
+window.CFG.goals.forEach(g=>{g.tasks=g.tasks.map(t=>()=>{const T=t();const m=v=>typeof v==='string'?v.replace(/(^|[\s(=;|>\[,])-(\d)/g,'$1−$2'):v;T.q=m(T.q);T.s=m(T.s);T.h=m(T.h);T.a.forEach(a=>a.l=m(a.l));return T;});});
+</script><script>// Übungsseite mit Rückmeldung – gemeinsamer Motor. Konfiguration: window.CFG = {title, intro, goals:[{id,name,where:[...],tasks:[gen,...]}]}
+(function(){
+const $=s=>document.querySelector(s), el=(t,c,h)=>{const e=document.createElement(t); if(c) e.className=c; if(h!=null) e.innerHTML=h; return e;};
+const KEY='uebung-'+CFG.key; let st={}; try{st=JSON.parse(localStorage.getItem(KEY))||{};}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(st));}catch(e){}};
+window.R={int:(a,b)=>a+Math.floor(Math.random()*(b-a+1)),pick:a=>a[Math.floor(Math.random()*a.length)],
+ f:(x,d=4)=>{let s=(Math.round(x*10**d)/10**d).toFixed(d).replace(/0+$/,'').replace(/\.$/,'');return s.replace('-','−').replace('.',',');},
+ sgn:(c,first)=>c<0?(first?'−':' − '):(first?'':' + ')};
+function num(s){ if(s==null) return NaN; s=String(s).trim().replace(/\s/g,'').replace(/−/g,'-').replace(',','.');
+ let pc=s.endsWith('%'); if(pc) s=s.slice(0,-1);
+ let v; if(/^-?\d+(\.\d+)?\/-?\d+(\.\d+)?$/.test(s)){const [a,b]=s.split('/');v=a/b;} else v=Number(s);
+ return pc?v/100:v; }
+function same(inp,want,tol){ if(Array.isArray(want)){ const got=String(inp).split(/[;|]/).map(num).filter(x=>!isNaN(x)).sort((a,b)=>a-b);
+   const w=[...want].sort((a,b)=>a-b); return got.length===w.length && got.every((g,i)=>Math.abs(g-w[i])<=(tol??0.011)); }
+ if(typeof want==='string') return String(inp).trim().toLowerCase()===want.toLowerCase();
+ const v=num(inp); return !isNaN(v) && Math.abs(v-want)<=(tol??Math.max(0.0006,Math.abs(want)*0.001)); }
+function render(){
+ const m=$('#main'); m.innerHTML='';
+ CFG.goals.forEach(g=>{
+  const sec=el('section','card'); sec.id='g-'+g.id;
+  sec.appendChild(el('h2',null,g.id+': '+g.name));
+  g.tasks.forEach((gen,ti)=>{ sec.appendChild(taskBox(g,gen,ti)); });
+  m.appendChild(sec);
+ });
+ const ev=el('section','card'); ev.innerHTML='<h2>Auswertung: Was solltest du dir noch ansehen?</h2><p class="small">Die Auswertung zählt alle Aufgaben, die du geprüft hast. Sie bleibt auf diesem Gerät gespeichert.</p>';
+ const b=el('button',null,'Auswertung anzeigen'); b.onclick=showEval; ev.appendChild(b); ev.appendChild(el('div',null,'')).id='eval';
+ const r=el('button','sec','Alles zurücksetzen'); r.onclick=()=>{ if(confirmReset()){st={};save();render();} }; ev.appendChild(r);
+ m.appendChild(ev);
+}
+let resetArmed=false; function confirmReset(){ if(resetArmed){resetArmed=false;return true;} resetArmed=true; alertBox('Zum Zurücksetzen noch einmal auf „Alles zurücksetzen“ tippen.'); return false; }
+function alertBox(t){ const e=$('#msg'); e.textContent=t; e.hidden=false; setTimeout(()=>e.hidden=true,4000); }
+function taskBox(g,gen,ti){
+ const box=el('div','task'); let T=gen(), tries=0;
+ const draw=()=>{ box.innerHTML=''; tries=0;
+  box.appendChild(el('p','q','<b>Aufgabe '+(ti+1)+'</b> '+T.q));
+  const ins=T.a.map((a,i)=>{ const row=el('label','inrow'); row.appendChild(el('span',null,a.l||''));
+    let inp; if(a.opt){ inp=el('select'); inp.appendChild(el('option',null,'bitte wählen')); a.opt.forEach(o=>{const op=el('option',null,o);op.value=o;inp.appendChild(op);}); }
+    else { inp=el('input'); inp.inputMode=a.list?'text':'decimal'; inp.placeholder=a.ph||(a.list?'z. B. −2; 0; 3':'Zahl, Bruch oder %'); }
+    row.appendChild(inp); box.appendChild(row); return inp; });
+  const fb=el('div','fb'); const bar=el('div','row');
+  const chk=el('button',null,'Prüfen'), neu=el('button','sec','Neue Zahlen'), how=el('button','sec','Lösungsweg');
+  how.disabled=true;
+  chk.onclick=()=>{ tries++; const ok=T.a.map((a,i)=>a.opt? ins[i].value===a.w : same(ins[i].value,a.list?a.w:a.w,a.tol));
+    ins.forEach((x,i)=>x.classList.toggle('bad',!ok[i]));
+    const all=ok.every(Boolean); const k=g.id+'-'+ti; st[k]=st[k]||{r:0,f:0}; if(tries===1){ all?st[k].r++:st[k].f++; save(); }
+    if(all){ fb.className='fb ok'; fb.innerHTML='✓ Richtig! '+(T.s?'<details><summary>Lösungsweg ansehen</summary>'+T.s+'</details>':''); }
+    else { fb.className='fb no'; fb.innerHTML='✗ Noch nicht. '+(tries===1?'<b>Tipp:</b> '+(T.h||'Schau ins Musterbeispiel.'):'Sieh dir den Lösungsweg an und rechne danach mit „Neue Zahlen“ eine neue Aufgabe.'); if(tries>=1) how.disabled=false; }
+  };
+  how.onclick=()=>{ fb.innerHTML+='<div class="sol">'+(T.s||'')+'</div>'; how.disabled=true; };
+  neu.onclick=()=>{ T=gen(); draw(); };
+  bar.append(chk,how,neu); box.appendChild(bar); box.appendChild(fb);
+ };
+ draw(); return box;
+}
+function showEval(){
+ const out=$('#eval'); let html='', weak=0, done=0;
+ CFG.goals.forEach(g=>{ let r=0,f=0; g.tasks.forEach((_,ti)=>{const s=st[g.id+'-'+ti]; if(s){r+=s.r;f+=s.f;}});
+  if(r+f===0){ html+='<div class="ev none"><b>'+g.id+' '+g.name+':</b> noch nicht geübt.</div>'; return; }
+  done++; const q=r/(r+f);
+  if(q>=0.75) html+='<div class="ev good">✓ <b>'+g.id+' '+g.name+':</b> sicher ('+r+' von '+(r+f)+' beim ersten Versuch richtig).</div>';
+  else { weak++; html+='<div class="ev weak">✗ <b>'+g.id+' '+g.name+':</b> '+r+' von '+(r+f)+' beim ersten Versuch richtig. <b>Schau dir das an:</b><ul>'+g.where.map(w=>'<li>'+w+'</li>').join('')+'</ul></div>'; }
+ });
+ out.innerHTML=(done?'':'<p>Prüfe zuerst ein paar Aufgaben.</p>')+html+(done&&!weak?'<p><b>Stark!</b> Alles, was du geübt hast, sitzt. Übe die restlichen Themen oder schreib die Probeklausur.</p>':'');
+}
+document.title=CFG.title; $('#title').textContent=CFG.title; $('#intro').innerHTML=CFG.intro; render();
+})();
+</script></body></html>
