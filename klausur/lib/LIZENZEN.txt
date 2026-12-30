@@ -1,0 +1,2 @@
+Schrifterkennung: PP-OCRv6 small (PaddleOCR, Apache License 2.0, https://github.com/PaddlePaddle/PaddleOCR), ONNX-Fassung aus RapidOCR (Apache License 2.0). schrift-lesen.onnx wurde verkleinert: Die Ausgabe enthält nur noch Zeichen für Deutsch und Mathematik.
+onnxruntime-web: MIT License, Microsoft. pdf.js: Apache License 2.0.
